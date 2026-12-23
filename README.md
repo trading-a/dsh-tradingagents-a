@@ -1,8 +1,8 @@
-# dsh-tradingagents-a
+# dsh-tradingagents-a（A股单股研究）
 
 GitHub 仓库：https://github.com/trading-a/dsh-tradingagents-a
 
-一个 DeepSeek Harness（DSH）原生 A 股单股研究插件。它用同花顺当前数据与 Wind MCP 可选补充数据，在 DSH 内运行 TradingAgents-A 风格的多角色研究流程，并生成 12 个展示模块（JSON 保留 13 个原始模块键）的研究报告。Host 端只用 JavaScript + Node 内置模块，不依赖 Python、MongoDB、Redis 或 TradingAgents-A 的 Python 运行时。
+一个 DeepSeek Harness（DSH）原生 A 股单股研究插件。技术包名与 DSH 插件条目名为 `dsh-tradingagents-a`，中文名为 **A股单股研究**（界面标题与侧栏入口均显示此名称）。它用同花顺当前数据与 Wind MCP 可选补充数据，在 DSH 内运行 TradingAgents-A 风格的多角色研究流程，并生成 12 个展示模块（JSON 保留 13 个原始模块键）的研究报告。Host 端只用 JavaScript + Node 内置模块，不依赖 Python、MongoDB、Redis 或 TradingAgents-A 的 Python 运行时。
 
 > 本项目只用于研究与技术演示，不构成投资建议。目标价/评级仅在数据与假设支持时给出；数据缺失会明确标注。
 
@@ -34,7 +34,7 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 - **市场关注度代理（P1）**：同花顺热股榜 Top100、近 30 天个股热榜排名走势、最近 3 个交易日龙虎榜匹配。它们只代表市场关注度/交易热度，**不能替代社交平台情绪**。
 - **情景估值（P2）**：可选的用户假设面板；基准/保守/乐观三情景 + WACC × 永续增长率 3×3 敏感性表。支持直接填写 WACC，或填写 ERP 后自动用 Wind 10 年期国债收益率、Blume 调整 Beta、税后债务成本与市值权重测算 WACC。
 - **结构化数据缺口**：每项缺口包含来源分类、影响模块、影响程度、状态和建议；页面、JSON 与 Markdown 导出一致展示。
-- **本地持久化与多入口**：DSH 左侧「dsh-tradingagents-a」工作台 + 5 个 Agent 工具；运行记录保存在 `~/.dsh/stock-research/runs/<runId>/`，支持取消与 Markdown 导出。
+- **本地持久化与多入口**：DSH 左侧「A股单股研究」工作台 + 5 个 Agent 工具；运行记录保存在 `~/.dsh/stock-research/runs/<runId>/`，支持取消与 Markdown 导出。
 
 ## 快速开始
 
@@ -42,7 +42,7 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 2. **安装同花顺数据前置插件**：在 DSH 中安装并启用 `@hithink-tech/dsh-finance`（界面名称通常为「同花顺金融数据」），连接同花顺账号并确认已连接。插件会复用该插件自带的 `@hithink-tech/hithink-finance-cli`。
 3. **（可选但推荐）配置 Wind MCP**：需要你自己的 Wind 数据权限/MCP token，并把 MCP 服务器名配置为 `wind-tools`。不配置时，基础分析、行业同业、股息率仍可使用；Wind 估值历史、总市值和一致预期会显示为数据缺口。
 4. **安装本插件**：在 DSH 插件管理界面选择「从本地目录安装」，指向本目录（`plugins/dsh-tradingagents-a`）；开发者也可以使用 DSH 的 `plugin_manager install_bundle` 工具安装该绝对路径。
-5. 在 DSH 左侧打开 **dsh-tradingagents-a**，输入 A 股代码/名称，选择深度、分析师、模型与思考等级；需要 DCF 时展开「情景估值（可选，需填写您的假设）」，填写假设或点击「填入示例参数」。点击 **开始分析**。
+5. 在 DSH 左侧打开 **A股单股研究**，输入 A 股代码/名称，选择深度、分析师、模型与思考等级；需要 DCF 时展开「情景估值（可选，需填写您的假设）」，填写假设或点击「填入示例参数」。点击 **开始分析**。
 6. 分析在后台运行，可关闭页面后回来查看；完成后查看 12 个模块、关键指标、Wind 补充数据、情景估值结果与结构化数据缺口；可复制当前模块或下载 Markdown。
 7. 首次使用可点击页面右上角 **「使用教程」**：插件内弹窗直接展示本 README 与 `docs/` 中的安装、使用和数据口径文档，无需离开 DSH 或打开外部文件。
 

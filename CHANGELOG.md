@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.2.2 — 2026-12-23
+
+- 明确项目中文名为 **A股单股研究**：DSH 中文标题、侧栏入口、页面标题与中文文档导航统一使用该名称。
+- 技术包名、DSH 插件条目、Client 模块 ID、API 路由与 GitHub 仓库仍为 `dsh-tradingagents-a`；英文标题为 `A-Share Single-Stock Research`。
+- 更新 README、USER_GUIDE、INSTALL、LINEAGE、locale 与包版本。
+
 ## 1.2.1 — 2026-12-23
 
 - 新增 [docs/LINEAGE.md](docs/LINEAGE.md)：说明项目血缘（TauricResearch/TradingAgents → TradingAgents-A → dsh-tradingagents-a）、上游 TradingAgents 项目介绍、与上游的边界及引用。

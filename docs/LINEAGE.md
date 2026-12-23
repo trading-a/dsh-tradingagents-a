@@ -23,6 +23,7 @@ dsh-tradingagents-a（本 DSH 原生插件；JavaScript 独立实现）
 - **上游**：TauricResearch/TradingAgents 是理念、研究框架与提示词传统的最初来源；其完整历史论文与早期多智能体架构可参见官方仓库和 arXiv:2412.20138。
 - **中间项目**：本插件所在的 `TradingAgents-A` 工作区基于 TauricResearch/TradingAgents 的理念，保留了经典的多角色投研流水线（四名分析师、多空辩论、研究经理、交易员、三方风险辩论、风控经理）。本插件的角色提示词基线提取自该工作区的 `tradingagents/agents/prompt_registry.py`，基线提交为 `b03da1cb41f275bd3d9b67fecc7f47c1bccfc231`，保存在 [`src/original-prompts.json`](../src/original-prompts.json)。
 - **本插件**：`dsh-tradingagents-a` 是独立的新实现，把上述流程以纯 JavaScript 重写到 DeepSeek Harness（DSH），面向 **A 股单股、当前时点** 研究；在原始角色/辩论结构上增加了同花顺数据适配、Wind MCP 补充数据、行业/同业估值、结构化数据缺口、可编辑情景 DCF 与 DSH 界面/工具。它不是上游代码的逐行移植，也不包含上游当前 README 中的终端 CLI、agents/skills 子系统或完整产品。
+- **中文名**：插件的中文显示名为 **A股单股研究**（DSH 侧栏与页面标题使用）；技术包名、插件条目与仓库名仍为 `dsh-tradingagents-a`。
 
 ## 与上游的关系边界
 

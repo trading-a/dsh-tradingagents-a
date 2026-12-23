@@ -17,7 +17,7 @@
 
 ### 图形界面
 
-打开 DSH → 左侧 **dsh-tradingagents-a**。页面分两栏：
+打开 DSH → 左侧 **A股单股研究**。页面分两栏：
 
 - 顶部右侧有 **「使用教程」** 按钮：点击后可在当前页面弹出教程窗口，内含「快速开始」「安装与前置条件」「使用教程」「数据口径与限制」四个标签；内容直接读取插件随包分发的 README 和 docs。
 - 左侧「新建分析」：股票代码/名称、研究深度、参与分析师、快速/深度模型与其思考等级、可选情景估值；
@@ -238,5 +238,5 @@ report.md           Markdown 导出
 - 分析失败：查看进度卡错误与 `run.json` 的 `error`；若为同花顺连接问题，先恢复同花顺登录。
 - Wind 项缺失：检查 Wind MCP 连接、serverName、token 权限；插件会继续其他分析。
 - DCF 未生成：查看缺口详情；可能为未填假设、WACC ≤ 永续增长率、基期 FCFF 非正、自动 WACC 输入不足。
-- 页面未刷新：重新打开左侧「dsh-tradingagents-a」或重启 DSH；Client 更新由 DSH 的 Client HMR 机制加载。
+- 页面未刷新：重新打开左侧「A股单股研究」或重启 DSH；Client 更新由 DSH 的 Client HMR 机制加载。
 - 需要更详细数据口径：阅读 [DATA_SOURCES.md](DATA_SOURCES.md)。

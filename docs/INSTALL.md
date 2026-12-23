@@ -88,7 +88,7 @@ Wind 补充数据通过 DSH 的 MCP 工具调用，不是直接调 Wind 的 HTTP
 
 1. 把本目录（`plugins/dsh-tradingagents-a`）放到一个稳定位置，不要在安装后删除。
 2. 在 DSH 的 **插件 / 插件管理 → 添加插件（本地目录）** 中选择该目录。
-3. 确认插件显示启用；左侧出现 **dsh-tradingagents-a**。
+3. 确认插件显示启用；左侧出现 **A股单股研究**。
 4. 如果左侧看不到，重新打开 DSH 或按 DSH 插件页提示重载。
 
 ### 方式 B：通过 DSH Agent 工具安装（开发者）
@@ -103,7 +103,7 @@ plugin_manager({ action: "install_bundle", target: "D:\\path\\to\\dsh-tradingage
 
 ## 5. 验证安装
 
-- DSH 左侧出现 **dsh-tradingagents-a**，打开后能看到新建分析表单和模型选择。
+- DSH 左侧出现 **A股单股研究**，打开后能看到新建分析表单和模型选择。
 - 在 DSH 对话里能看到 `stock_research_start` 等 5 个工具。
 - 发起一个最短测试：`symbol=600519`、`researchDepth=快速`，分析师保留默认四项。
 - 数据阶段完成后，报告页面「数据来源」会显示“同花顺金融数据 + Wind MCP 补充”（若 Wind 可用）；否则显示同花顺并列出 Wind 缺口。

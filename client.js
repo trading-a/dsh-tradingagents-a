@@ -859,7 +859,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsr-inner' },
           h('div', { className: 'dsr-header' },
             h('div', null,
-              h('h1', null, 'dsh-tradingagents-a'),
+            h('h1', null, 'A股单股研究'),
               h('div', { className: 'dsr-sub' }, 'A 股单股多角色研究 · 四名分析师 · 多空辩论 · 研究经理 · 交易员 · 三轮风险辩论 · 风控经理 · 决策提取'),
             ),
             h('div', { className: 'dsr-header-actions' },
@@ -913,7 +913,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID }, StockResearchPage))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist', id: PANEL_ID, order: 11, label: () => 'dsh-tradingagents-a',
+          name: 'sidebar.panellist', id: PANEL_ID, order: 11, label: () => 'A股单股研究',
         }, PanelIcon))
       },
     }
