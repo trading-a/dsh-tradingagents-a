@@ -930,9 +930,12 @@ window.__ModuleLoader__.load({
     function PanelIcon({ size = 16 }) {
       const s = typeof size === 'number' ? size : 16
       return h('svg', { width: s, height: s, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': true, style: { display: 'block' } },
-        h('circle', { cx: 8.5, cy: 8.5, r: 5.4, stroke: 'currentColor', strokeWidth: 1.5 }),
-        h('path', { d: 'M12.6 12.6 17 17', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' }),
-        h('path', { d: 'M6.1 7.6v3.3M8.2 5.9v5.1M10.4 7.1v2.9', stroke: 'currentColor', strokeWidth: 1.1, strokeLinecap: 'round' }),
+        h('path', { d: 'M3 16.8h14', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round', opacity: 0.28 }),
+        h('path', { d: 'M5.3 10.6v5.2M9.5 8.2v6.2M13.7 5v6.4', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' }),
+        h('rect', { x: 4, y: 11.9, width: 2.6, height: 2.8, rx: 1, fill: 'currentColor' }),
+        h('rect', { x: 8.2, y: 9.5, width: 2.6, height: 3.6, rx: 1, fill: 'currentColor' }),
+        h('rect', { x: 12.4, y: 6.3, width: 2.6, height: 4.1, rx: 1, fill: 'currentColor' }),
+        h('path', { d: 'M16.6 2.4c.3 1.6.8 2.1 2.4 2.4-1.6.3-2.1.8-2.4 2.4-.3-1.6-.8-2.1-2.4-2.4 1.6-.3 2.1-.8 2.4-2.4Z', fill: 'currentColor', opacity: 0.9 }),
       )
     }
 
