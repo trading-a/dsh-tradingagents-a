@@ -78,7 +78,8 @@ UI / Agent tool / HTTP route
 
 ### 4.3 修改提示词
 
-- 原始基线：`src/original-prompts.json`（来自 TradingAgents-A，Apache-2.0）。
+- 项目血缘：多智能体投研理念源自 [TauricResearch/TradingAgents](https://github.com/tauricresearch/tradingagents)（Apache-2.0，Tauric Research）；本工作区 TradingAgents-A 沿用其多角色流程与提示词体系；本插件是独立的 DSH 原生 JavaScript 实现，并非 Tauric Research 官方版本。详见 [LINEAGE.md](LINEAGE.md)。
+- 原始基线：`src/original-prompts.json`（来自 TradingAgents-A 的 `prompt_registry.py`，Apache-2.0，基线提交 `b03da1cb41f275bd3d9b67fecc7f47c1bccfc231`）。
 - 适配：`src/prompts.js`；修改后 `promptPackHashes()` 会反映在报告 `meta.promptHashes`。
 - 不要绕过 `decision.js` 的校验；目标价无可靠依据时应为 `null`，不能使用固定涨幅。
 

@@ -11,6 +11,7 @@ const GUIDE_SECTIONS = [
   { key: 'install', title: '安装与前置条件', file: '../docs/INSTALL.md' },
   { key: 'usage', title: '使用教程', file: '../docs/USER_GUIDE.md' },
   { key: 'data', title: '数据口径与限制', file: '../docs/DATA_SOURCES.md' },
+  { key: 'lineage', title: '项目血缘与上游', file: '../docs/LINEAGE.md' },
 ]
 
 function sendJson(res, status, payload) {

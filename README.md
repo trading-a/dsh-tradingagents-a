@@ -6,6 +6,20 @@ GitHub 仓库：https://github.com/trading-a/dsh-tradingagents-a
 
 > 本项目只用于研究与技术演示，不构成投资建议。目标价/评级仅在数据与假设支持时给出；数据缺失会明确标注。
 
+## 项目血缘与上游
+
+本插件属于 [TauricResearch/TradingAgents](https://github.com/tauricresearch/tradingagents) 多智能体金融研究理念的下游衍生实现，血缘链为：
+
+```text
+TauricResearch/TradingAgents（上游，Apache-2.0，Tauric Research）
+  └─ TradingAgents-A（本工作区，沿用多角色投研流程与提示词基线）
+       └─ dsh-tradingagents-a（本插件，DSH 原生 JavaScript 独立实现）
+```
+
+TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Research 项目（Apache-2.0，论文 arXiv:2412.20138），让大模型智能体协作完成公司基本面、财报与估值、宏观、量化、风险与情景分析等研究；上游当前形态包含研究主代理、Equity Research / Macro Strategy / Quant Research / Risk Analysis 等角色与可复用 skills，只做研究、不直接下单。具体以上游官方仓库为准。
+
+本插件**不是** Tauric Research 官方版本，也不代表其认可或背书；角色提示词基线提取自本工作区的 TradingAgents-A（`prompt_registry.py`，Apache-2.0，基线提交 `b03da1cb41f275bd3d9b67fecc7f47c1bccfc231`），插件代码为 MIT。完整的血缘、边界与引用见 [docs/LINEAGE.md](docs/LINEAGE.md)，也可以在插件内「使用教程」→「项目血缘与上游」查看。
+
 ## 功能概览
 
 - **多角色研究流程**：市场技术、基本面、新闻、市场情绪四名分析师；多空研究辩论、研究经理、交易员；激进/保守/中性风险辩论、风控经理；结构化决策提取。
@@ -72,6 +86,7 @@ GitHub 仓库：https://github.com/trading-a/dsh-tradingagents-a
 - [使用教程与示例](docs/USER_GUIDE.md)
 - [数据来源、指标口径与缺口](docs/DATA_SOURCES.md)
 - [架构与开发说明](docs/ARCHITECTURE.md)
+- [项目血缘与上游 TradingAgents](docs/LINEAGE.md)
 - [贡献指南](CONTRIBUTING.md)
 - [安全策略](SECURITY.md)
 - [更新日志](CHANGELOG.md)

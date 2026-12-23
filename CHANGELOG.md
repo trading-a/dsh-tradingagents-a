@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.2.1 — 2026-12-23
+
+- 新增 [docs/LINEAGE.md](docs/LINEAGE.md)：说明项目血缘（TauricResearch/TradingAgents → TradingAgents-A → dsh-tradingagents-a）、上游 TradingAgents 项目介绍、与上游的边界及引用。
+- README、USER_GUIDE、ARCHITECTURE、NOTICE 同步补充血缘与上游许可/非官方声明。
+- 插件内置「使用教程」新增第五个标签页「项目血缘与上游」，内容由 `GET /dsh-tradingagents-a/api/guide` 读取随包文档。
+
 ## 1.2.0 — 2026-12-23
 
 - 插件与 npm 包名统一更名为 `dsh-tradingagents-a`，与 GitHub 仓库 `trading-a/dsh-tradingagents-a` 对齐。

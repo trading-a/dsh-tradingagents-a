@@ -9,6 +9,10 @@
 
 完整依赖、安装步骤和 Wind MCP 配置示例见 [INSTALL.md](INSTALL.md)，也可以在插件内点击右上角「使用教程」→「安装与前置条件」查看。
 
+### 项目血缘
+
+本插件的多智能体投研理念源自 [TauricResearch/TradingAgents](https://github.com/tauricresearch/tradingagents)（Tauric Research 开源的 Agentic Finance Research 项目，Apache-2.0，论文 arXiv:2412.20138），经过本工作区 TradingAgents-A 的多角色流程与提示词基线，再由 `dsh-tradingagents-a` 以 DSH 原生 JavaScript 独立实现。本插件不是 Tauric Research 官方版本，也不代表其认可或背书；完整血缘、上游简介与边界见 [LINEAGE.md](LINEAGE.md)，教程中对应「项目血缘与上游」标签页。
+
 ## 1. 入口
 
 ### 图形界面

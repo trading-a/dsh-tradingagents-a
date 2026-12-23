@@ -3,6 +3,20 @@ Copyright (c) 2026 dsh-tradingagents-a contributors
 
 This project is licensed under the MIT License (see LICENSE).
 
+Project lineage
+---------------
+dsh-tradingagents-a is an independent downstream adaptation in the
+TradingAgents lineage. The multi-agent finance research idea originates from
+TauricResearch/TradingAgents by Tauric Research (Apache License 2.0):
+https://github.com/tauricresearch/tradingagents
+https://arxiv.org/abs/2412.20138
+
+The lineage runs through the TradingAgents-A workspace, whose multi-role
+research workflow and prompt baseline were used as the reference for this
+plugin. dsh-tradingagents-a is a separate DSH-native JavaScript implementation;
+it is not an official Tauric Research release and is not endorsed by or
+affiliated with Tauric Research. See docs/LINEAGE.md for details.
+
 Third-party prompt baseline
 ---------------------------
 Role prompt templates in src/original-prompts.json are extracted from

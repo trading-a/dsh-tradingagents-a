@@ -713,7 +713,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsr-modal-head' },
             h('div', null,
               h('h2', null, '使用教程'),
-              h('div', { className: 'dsr-note' }, '安装前置插件与 Wind MCP、界面使用、数据口径和限制；内容来自插件 docs。'),
+              h('div', { className: 'dsr-note' }, '安装前置插件与 Wind MCP、界面使用、数据口径和限制、项目血缘与上游介绍；内容来自插件 docs。'),
               h('div', { className: 'dsr-note', style: { marginTop: 4 } },
                 '前置官网：',
                 h('a', { href: 'https://fuyao.aicubes.cn/', target: '_blank', rel: 'noopener noreferrer', style: { color: 'var(--dsw-alias-brand-primary,#2f6fb7)' } }, '同花顺金融数据'),
