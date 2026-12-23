@@ -1,0 +1,25 @@
+dsh-tradingagents-a
+Copyright (c) 2026 dsh-tradingagents-a contributors
+
+This project is licensed under the MIT License (see LICENSE).
+
+Third-party prompt baseline
+---------------------------
+Role prompt templates in src/original-prompts.json are extracted from
+TradingAgents-A (Apache License 2.0):
+https://github.com/TauricResearch/TradingAgents
+Baseline commit: b03da1cb41f275bd3d9b67fecc7f47c1bccfc231
+Source path: tradingagents/agents/prompt_registry.py
+
+The adapted prompts in src/prompts.js retain attribution and are distributed
+under the MIT License for the plugin's original adaptations, while the
+extracted baseline remains subject to Apache License 2.0. A copy of the
+Apache License 2.0 can be found at:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Data sources
+------------
+The plugin fetches data at runtime from Hithink Finance CLI and, when
+configured by the user, from Wind MCP. No third-party market data is bundled
+with this repository. Users must comply with the respective data providers'
+terms and entitlements.

@@ -1,0 +1,61 @@
+{
+  "name": "dsh-tradingagents-a",
+  "version": "1.2.0",
+  "private": false,
+  "type": "module",
+  "description": "DSH native A-share single-stock research with Hithink current data and multi-role TradingAgents-style debates.",
+  "homepage": "https://github.com/trading-a/dsh-tradingagents-a#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trading-a/dsh-tradingagents-a.git"
+  },
+  "bugs": {
+    "url": "https://github.com/trading-a/dsh-tradingagents-a/issues"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "src/**/*",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "docs/**/*",
+    "scripts/**/*",
+    "test/**/*"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=22.13.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "slots"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}

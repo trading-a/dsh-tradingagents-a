@@ -1,0 +1,41 @@
+# 更新日志
+
+## 1.2.0 — 2026-12-23
+
+- 插件与 npm 包名统一更名为 `dsh-tradingagents-a`，与 GitHub 仓库 `trading-a/dsh-tradingagents-a` 对齐。
+- 同步更新 DSH 显示标题、侧栏入口、页面标题、Client 模块 ID、API 路由 `/dsh-tradingagents-a/api`、cordis patch id、文档与示例路径。
+- 包的 `homepage`、`repository`、`bugs` 指向 GitHub 仓库。
+
+## 1.1.2 — 2026-12-23
+
+- 教程与 README 增加前置官网入口：同花顺金融数据（https://fuyao.aicubes.cn/）与 Wind 金融数据 MCP（https://market.windalice.com/#/faq）。
+- 教程弹窗标题区常驻显示两个前置官网链接；Markdown 渲染支持安全的 https 链接点击。
+
+## 1.1.1 — 2026-12-23
+
+- 插件界面右上角新增「使用教程」入口：弹窗内分「快速开始 / 安装与前置条件 / 使用教程 / 数据口径与限制」四个标签，直接读取随插件分发的 `README.md` 与 `docs/` 文档（`GET /dsh-tradingagents-a/api/guide`）。
+- 新增教程路由与 15 项单元测试（含教程路由内容校验）。
+
+## 1.1.0 — 2026-12-23
+
+### P1
+
+- 新增 Wind MCP 可选补充数据：估值历史分位（3/5 年）、总市值、机构一致预期、10 年期国债收益率与沪深 300 历史。
+- Wind 调用串行化并支持 QPS 限流自动重试。
+- 新增同花顺热股榜、近 30 天热榜排名走势、最近 3 个交易日龙虎榜市场关注度代理。
+- 数据缺口可按 Wind 可用性动态变化；基础分析不受 Wind 缺失影响。
+
+### P2
+
+- 新增可选情景估值：直接填写 WACC，或填写 ERP 自动测算 WACC（Wind 无风险利率 + Blume 调整 Beta + 税后债务成本 + 市值权重）。
+- 基准/保守/乐观三情景 + WACC × 永续增长率 3×3 敏感性。
+- 顶部情景估值卡片、Markdown/JSON `valuation_scenario`、工具参数 `valuationAssumptions`。
+- 自动 WACC 低位/高位与无效情景警告。
+
+### 文档与开源准备
+
+- 新增安装指南、使用教程、数据口径、架构、贡献指南、安全策略、许可证与 NOTICE。
+
+## 1.0.0 — 2026-12-23
+
+- 初始版本：12 个展示模块、四名分析师、多空/风险辩论、快速/深度双模型、思考等级选择、同花顺数据、行业/同业与股息率（P0）、结构化数据缺口、本地存储与 5 个 Agent 工具。

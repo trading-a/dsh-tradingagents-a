@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-tradingagents-a",
+    "description": "在 DSH 内用同花顺当前行情和当前数据运行 TradingAgents-A 风格的多角色 A 股单股研究：四名分析师、多空与风险辩论、快慢双模型（可分别选择思考等级）和最终决策，生成 12 个展示模块（JSON 保留 13 个原始模块键）并支持 Markdown 导出；内置同花顺行业指数归属、同业可比估值与近 12 个月现金股息率（近似）。可选配置 Wind MCP 补充历史估值分位、总市值、机构一致预期，并支持可编辑情景 DCF 与市场关注度代理； docs 目录提供安装与使用教程。入口：左侧「dsh-tradingagents-a」；对话工具：stock_research_start、stock_research_status、stock_research_cancel、stock_research_list_reports、stock_research_get_report。仅当前时点，不做历史日期回放；Wind 或社交平台等缺失数据按结构化缺口明确标注；模型调用使用 DSH 已配置的 provider，股票数据与提示词会发送给所选模型服务。"
+  }
+}
