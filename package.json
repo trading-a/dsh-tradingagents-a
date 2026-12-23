@@ -1,6 +1,6 @@
 {
   "name": "dsh-tradingagents-a",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": false,
   "type": "module",
   "description": "DSH native A-share single-stock research with Hithink current data and multi-role TradingAgents-style debates.",

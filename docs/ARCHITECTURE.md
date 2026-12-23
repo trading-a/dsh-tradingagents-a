@@ -4,7 +4,7 @@
 
 ```text
 dsh-tradingagents-a/
-  index.js              Host 入口：注册工具、路由、生命周期
+  index.js              Host 入口：注册工具、技能、路由、生命周期
   client.js             DSH Web Client：main + sidebar.panellist
   cordis.patch.yml      DSH bundle 插件行
   package.json          清单、engines、dsh bundle/client 声明
@@ -25,6 +25,7 @@ dsh-tradingagents-a/
     engine.js           队列、取消、模型目录、bootstrap
     routes.js           /dsh-tradingagents-a/api 路由
     tools.js            5 个 DSH Agent 工具
+    skill.js            内置薄技能 stock-research 的元数据与正文
   test/core.test.mjs    指标/提示词/存储/行业/Wind/DCF 单元测试
   scripts/              extract-prompts.py、smoke-data.mjs
   docs/                 安装、使用、数据口径、架构
@@ -57,6 +58,12 @@ UI / Agent tool / HTTP route
 - 工具路径（`stock_research_start`）会把 `exec.agent` 传给 `executePipeline`，Wind 调用在发起会话的 agent 上下文中执行。Web UI 触发的运行没有 agent 上下文时，调用走 unscoped root；若 DSH 版本或授权不允许，Wind 失败会被记录为数据缺口而不是中断分析。
 - 所有 Wind 调用默认串行，最小间隔 900ms；识别到 QPS/每秒/频率/429/rate-limit 类错误会自动等待并重试最多 3 次。Wind 返回文本兼容 `content[].text`、`value`、`value` JSON 等形状。
 - 当前账号 `M1000037` 可用；`S0059749`、`M1000166`、`M1001110` 被账号侧剔除。不要在代码中假定所有 EDB 指标都有权限。
+
+## 3.1 内置技能
+
+- `index.js` 通过 `ctx.inject(['skills'], ...)` 可选注入 DSH skill 服务，并在 `effect` 中调用 `ctx.skills.register(STOCK_RESEARCH_SKILL)`；插件卸载或重载时注册随之释放。
+- 技能名 `stock-research`，`invocation` 同时允许用户 `/` 调用与模型自动加载；技能正文只描述 `stock_research_*` 工作流与 `useWind` / 情景估值约定。
+- 由于是运行时注册，技能随插件安装自动生效，不需要把 `SKILL.md` 复制到 `~/.dsh/skills`；若用户目录存在同名项目/用户技能，则按 DSH 的优先级规则覆盖运行时技能。
 
 ## 4. 扩展点
 

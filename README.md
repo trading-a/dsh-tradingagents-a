@@ -36,6 +36,7 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 - **情景估值（P2）**：可选的用户假设面板；基准/保守/乐观三情景 + WACC × 永续增长率 3×3 敏感性表。支持直接填写 WACC，或填写 ERP 后自动用 Wind 10 年期国债收益率、Blume 调整 Beta、税后债务成本与市值权重测算 WACC。
 - **结构化数据缺口**：每项缺口包含来源分类、影响模块、影响程度、状态和建议；页面、JSON 与 Markdown 导出一致展示。
 - **本地持久化与多入口**：DSH 左侧「A股单股研究」工作台 + 5 个 Agent 工具；运行记录保存在 `~/.dsh/stock-research/runs/<runId>/`，支持取消与 Markdown 导出。
+- **内置薄技能 `/stock-research`**：随插件自动注册，无需额外安装；可在输入框打 `/` 从菜单选择，或直接输入 `/stock-research 600519 快速`，同时保留自然语言直接调用。
 
 ## 快速开始
 
@@ -45,11 +46,17 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 4. **安装本插件（任选一种）**：
    - **通过仓库地址安装**：在 DSH 打开 **插件** → **添加插件**，输入 `https://github.com/trading-a/dsh-tradingagents-a.git`，点击 **安装**。
    - **克隆到本地后安装**：先执行 `git clone https://github.com/trading-a/dsh-tradingagents-a.git`，再在 DSH 打开 **插件** → **添加插件**，选择克隆得到的 `dsh-tradingagents-a` 目录并安装。
-5. 在 DSH 左侧打开 **A股单股研究**，输入 A 股代码/名称，选择深度、分析师、模型与思考等级，并按需勾选或取消「使用 Wind MCP 补充数据（可选）」；需要 DCF 时展开「情景估值（可选，需填写您的假设）」，填写假设或点击「填入示例参数」（关闭 Wind 时自动 WACC 不可用，请直接填写 WACC）。点击 **开始分析**。
+5. 在 DSH 左侧打开 **A股单股研究**，输入 A 股代码/名称，选择深度、分析师、模型与思考等级，并按需勾选或取消「使用 Wind MCP 补充数据（可选）」；需要 DCF 时展开「情景估值（可选，需填写您的假设）」，填写假设或点击「填入示例参数」（关闭 Wind 时自动 WACC 不可用，请直接填写 WACC）。点击 **开始分析**。也可以在对话中直接说「用个股研究分析 600519，快速深度」，或输入 `/stock-research 600519 快速`。
 6. 分析在后台运行，可关闭页面后回来查看；完成后查看 12 个模块、关键指标、Wind 补充数据、情景估值结果与结构化数据缺口；可复制当前模块或下载 Markdown。
 7. 首次使用可点击页面右上角 **「使用教程」**：插件内弹窗直接展示本 README 与 `docs/` 中的安装、使用和数据口径文档，无需离开 DSH 或打开外部文件。
 
 更详细的安装步骤（含 Wind MCP 配置示例）见 [docs/INSTALL.md](docs/INSTALL.md)，完整使用教程见 [docs/USER_GUIDE.md](docs/USER_GUIDE.md)。
+
+## 对话中调用
+
+- **直接对话**：`用个股研究分析贵州茅台（600519），快速深度。`
+- **显式技能**：`/stock-research 600519 快速`。输入 `/` 后可在菜单看到 `stock-research`；该技能由插件安装/重载时自动注册，不需要单独安装。
+- 技能是薄指令层：它告诉模型如何调用 `stock_research_*` 工具，本身不直接执行分析；`/stock-research` 后追加的内容会作为同一条用户消息发给模型。
 
 ## 前置条件与数据来源
 

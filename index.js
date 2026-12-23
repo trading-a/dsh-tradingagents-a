@@ -5,6 +5,7 @@
 import { PACKAGE_NAME } from './src/common.js'
 import { ResearchEngine } from './src/engine.js'
 import { registerRoutes } from './src/routes.js'
+import { registerStockResearchSkill } from './src/skill.js'
 import { registerTools } from './src/tools.js'
 
 export const name = PACKAGE_NAME
@@ -16,6 +17,9 @@ export function apply(ctx) {
     console.error('[dsh-tradingagents-a] store init failed:', String(error?.message || error).slice(0, 300))
   })
   registerTools(ctx, engine)
+  ctx.inject(['skills'], (skillCtx) => {
+    skillCtx.effect(() => registerStockResearchSkill(skillCtx.skills), 'dsh-tradingagents-a: stock-research skill')
+  })
   ctx.inject(['webServer'], (webCtx) => {
     webCtx.effect(() => registerRoutes(webCtx, engine), 'dsh-tradingagents-a: web routes')
   })

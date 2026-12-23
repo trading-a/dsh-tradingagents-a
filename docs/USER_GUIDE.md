@@ -58,6 +58,15 @@
 
 快速模式通常约 8–10 分钟（实际取决于模型、新闻数量、Wind 限流重试）；标准/深度模式会更久。创建后可以继续做别的事，用 `stock_research_status` 查询。
 
+### 内置技能 `/stock-research`
+
+插件安装或重载时会通过 `ctx.skills.register()` 自动注册一个薄技能 `stock-research`，**不需要单独安装技能文件**。两种调用方式并存：
+
+- 直接对话：`用个股研究分析贵州茅台（600519），快速深度。`
+- 显式技能：`/stock-research 600519 快速`（输入 `/` 可在菜单中看到 `stock-research`；技能名为 kebab-case 英文）
+
+`/stock-research` 后追加的内容会作为同一条用户消息发给模型。技能正文只约定工作流与默认值：标准深度、四名分析师、`useWind=true`，以及通过 `stock_research_start` / `stock_research_status` / `stock_research_get_report` 完成分析。技能本身不直接执行分析，也不会绕过工具权限；真正的分析仍由插件工具完成。
+
 ## 2. 新建分析表单
 
 ### 股票代码或名称

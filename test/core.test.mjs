@@ -18,6 +18,7 @@ import {
 } from '../src/valuation.js'
 import { registerRoutes } from '../src/routes.js'
 import { registerTools } from '../src/tools.js'
+import { STOCK_RESEARCH_SKILL, registerStockResearchSkill } from '../src/skill.js'
 import { ROUTE_PREFIX } from '../src/common.js'
 import { renderReportMarkdown, DISPLAY_MODULES, MODULE_ALIASES } from '../src/common.js'
 import { buildGapDetails } from '../src/data.js'
@@ -454,4 +455,29 @@ test('guide route exposes bundled tutorial sections for the in-plugin tutorial d
   assert.ok(sections.find((s) => s.key === 'lineage').content.includes('不是上游官方发行版'))
   assert.ok(sections.find((s) => s.key === 'quickstart').content.includes('TauricResearch/TradingAgents'))
   assert.ok(sections.every((s) => !s.error && s.content.length > 100))
+})
+
+test('plugin bundles a thin user/model-invocable stock-research skill', () => {
+  assert.equal(STOCK_RESEARCH_SKILL.name, 'stock-research')
+  assert.match(STOCK_RESEARCH_SKILL.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  assert.ok(STOCK_RESEARCH_SKILL.description.includes('A股单股研究'))
+  assert.equal(STOCK_RESEARCH_SKILL.source, 'runtime')
+  assert.equal(STOCK_RESEARCH_SKILL.invocation.modelInvocable, true)
+  assert.equal(STOCK_RESEARCH_SKILL.invocation.userInvocable, true)
+  const content = STOCK_RESEARCH_SKILL.content
+  for (const tool of [
+    'stock_research_start', 'stock_research_status', 'stock_research_get_report',
+    'stock_research_list_reports', 'stock_research_cancel',
+  ]) assert.ok(content.includes(tool), `skill content should mention ${tool}`)
+  assert.ok(content.includes('/stock-research'))
+  assert.ok(content.includes('useWind=false'))
+  assert.ok(content.includes('valuationAssumptions'))
+  assert.ok(content.length < 2500, 'skill should stay thin')
+
+  const registered = []
+  const disposer = () => {}
+  const result = registerStockResearchSkill({ register(skill) { registered.push(skill); return disposer } })
+  assert.equal(registered.length, 1)
+  assert.equal(registered[0], STOCK_RESEARCH_SKILL)
+  assert.equal(result, disposer)
 })
