@@ -71,7 +71,7 @@ function parseWindText(text) {
   }
 }
 
-function windToolName(ctx, agent) {
+export function findWindToolName(ctx, agent = undefined) {
   const names = []
   for (const scope of [agent, undefined]) {
     try {
@@ -79,7 +79,11 @@ function windToolName(ctx, agent) {
       if (Array.isArray(all)) names.push(...all.map((t) => t?.name).filter(Boolean))
     } catch { /* scope may not expose a root; fall back to the conventional name */ }
   }
-  return names.find((name) => name.endsWith('wind-tools__market_call_tool')) || DEFAULT_CALL_TOOL
+  return names.find((name) => name.endsWith('wind-tools__market_call_tool')) || null
+}
+
+function windToolName(ctx, agent) {
+  return findWindToolName(ctx, agent) || DEFAULT_CALL_TOOL
 }
 
 export class WindClient {

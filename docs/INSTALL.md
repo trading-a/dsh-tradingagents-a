@@ -80,40 +80,49 @@ Wind 补充数据通过 DSH 的 MCP 工具调用，不是直接调 Wind 的 HTTP
 
 ### 3.4 没有 Wind MCP 时
 
-插件仍可运行：同花顺行业/同业、财报、日线、新闻/公告、近 12 个月现金股息率、市场关注度代理和 AI 多角色分析仍然可用。历史估值分位、总市值、机构一致预期会显示为缺口；DCF 可由用户直接填写 WACC 使用，但自动 WACC 需要 Wind 利率与指数数据。详见 [DATA_SOURCES.md](DATA_SOURCES.md)。
+插件仍可运行：同花顺行业/同业、财报、日线、新闻/公告、近 12 个月现金股息率、市场关注度代理和 AI 多角色分析仍然可用。历史估值分位、总市值、机构一致预期会显示为缺口；DCF 可由用户直接填写 WACC 使用，但自动 WACC 需要 Wind 利率与指数数据。
+
+即使已配置 Wind MCP，新建分析表单也提供「使用 Wind MCP 补充数据（可选）」复选框。取消勾选后，本次分析不会调用 Wind MCP，相关项会标注为「未启用 Wind MCP（用户选择）」；之后可重新勾选再运行。详见 [DATA_SOURCES.md](DATA_SOURCES.md)。
 
 ## 4. 安装本插件
 
-### 方式 A：从 DSH 界面安装本地目录（推荐）
+任选以下一种方式。仅需正常使用插件时，推荐方式 A；需要保留本地仓库、修改源码或自行管理代码目录时，选择方式 B。
 
-1. 把本目录（`plugins/dsh-tradingagents-a`）放到一个稳定位置，不要在安装后删除。
-2. 在 DSH 的 **插件 / 插件管理 → 添加插件（本地目录）** 中选择该目录。
-3. 确认插件显示启用；左侧出现 **A股单股研究**。
-4. 如果左侧看不到，重新打开 DSH 或按 DSH 插件页提示重载。
+### 方式 A：通过仓库地址安装（推荐）
 
-### 方式 B：通过 DSH Agent 工具安装（开发者）
+1. 在 DSH 中打开 **插件** → **添加插件**。
+2. 输入仓库地址 `https://github.com/trading-a/dsh-tradingagents-a.git`，点击 **安装**。
+3. 等待安装完成；如界面提示确认或重载，按提示操作。左侧出现 **A股单股研究** 即安装成功。
 
-如果 DSH 提供 `plugin_manager` 工具，可让 Agent 执行 `install_bundle`，target 为本目录的绝对路径：
+### 方式 B：克隆到本地后安装
 
-```text
-plugin_manager({ action: "install_bundle", target: "D:\\path\\to\\dsh-tradingagents-a" })
-```
+1. 在终端中进入一个长期保留的目录，执行：
 
-本仓库当前以“本地目录链接”方式安装到 DSH profile，所以工作区路径不要随意移动；换机器/移动仓库后需要重新安装。不要手改 profile 的 `package.json` 或 `cordis.patch.yml`。
+   ```powershell
+   git clone https://github.com/trading-a/dsh-tradingagents-a.git
+   ```
+
+2. 在 DSH 中打开 **插件** → **添加插件**，选择刚克隆的 `dsh-tradingagents-a` 目录，点击 **安装**。
+3. 等待安装完成；如界面提示确认或重载，按提示操作。左侧出现 **A股单股研究** 即安装成功。
+
+> 本地目录安装会引用克隆得到的目录，安装后请勿删除或移动它；如果移动了目录，请从新路径重新安装。不要手动修改 DSH profile 的 `package.json` 或 `cordis.patch.yml`。
+
+安装后若左侧暂时看不到 **A股单股研究**，先重新打开 DSH，或按插件页提示重载。安装结果仍以 DSH 插件页显示的启用状态为准。
 
 ## 5. 验证安装
 
 - DSH 左侧出现 **A股单股研究**，打开后能看到新建分析表单和模型选择。
 - 在 DSH 对话里能看到 `stock_research_start` 等 5 个工具。
 - 发起一个最短测试：`symbol=600519`、`researchDepth=快速`，分析师保留默认四项。
-- 数据阶段完成后，报告页面「数据来源」会显示“同花顺金融数据 + Wind MCP 补充”（若 Wind 可用）；否则显示同花顺并列出 Wind 缺口。
+- 新建分析表单中可见「使用 Wind MCP 补充数据（可选）」复选框。
+- 数据阶段完成后，报告页面「数据来源」会显示“同花顺金融数据 + Wind MCP 补充”（若勾选且 Wind 可用）、“同花顺金融数据（已按选择关闭 Wind MCP）”或“同花顺金融数据（Wind MCP 不可用）”，并列出相应数据缺口。
 
 ## 6. 常见问题
 
 | 现象 | 可能原因 | 处理 |
 | --- | --- | --- |
 | 提示同花顺账号尚未连接 | 同花顺插件未登录或过期 | 打开「同花顺金融数据」重新连接 |
-| 所有 Wind 项都是缺口 | 未配置 Wind MCP、serverName 不是 `wind-tools`、token 无效/过期 | 检查连接器页面与 DSH 工具列表；让 Agent 试调 `mkt` 相关工具 |
+| 所有 Wind 项都是缺口 | 表单中取消了「使用 Wind MCP 补充数据」；或未配置 Wind MCP、serverName 不是 `wind-tools`、token 无效/过期 | 先检查表单是否勾选；再检查连接器页面与 DSH 工具列表；让 Agent 试调 `mkt` 相关工具 |
 | 一致预期失败提示 QPS 超限 | Wind 套餐每秒调用次数有限 | 插件已自动串行重试；仍失败时稍后重跑或升级套餐 |
 | DCF 未生成 | 没有填写假设、WACC ≤ 永续增长率、基期 FCFF 非正、Wind/数据不足 | 查看报告缺口的 detail 与警告；先填写手动 WACC 8–10% 与增长率测试 |
 | 自动 WACC 太低 | 原始 Beta 较低/为负，Blume 调整后仍低；无风险利率也可能较低 | 这是 CAPM 机械结果，查看警告；建议直接填写 WACC，或调整 ERP |

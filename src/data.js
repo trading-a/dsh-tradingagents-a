@@ -343,7 +343,7 @@ async function fetchNotices(client, thscode, capturedAt, signal) {
   }
 }
 
-function buildGapDetails({
+export function buildGapDetails({
   snapshotOk, valuationOk, statements, indicatorSeries, news, notices, indicators,
   industry, industryError, dividendYield, wind, valuationScenario, attention,
 }) {
@@ -422,44 +422,59 @@ function buildGapDetails({
   }
 
   if (!wind?.valuation?.ok) {
+    const off = wind?.enabled === false
     const why = wind?.valuation?.error || (wind?.attempted ? 'Wind MCP 未返回有效的估值趋势数据' : '当前 DSH 环境未配置或无法调用 Wind MCP')
     details.push(gapDetail({
       code: 'valuation_history_unavailable',
       category: 'provider_failure',
       title: '估值历史分位、历史 PE/PB 区间',
-      detail: `Wind 估值历史数据未取得：${why}。同花顺当前估值快照不含历史估值序列或分位，不用它推导历史结论。`,
+      detail: off
+        ? '本次未启用 Wind MCP（用户选择），未获取 Wind 估值历史数据。同花顺当前估值快照不含历史估值序列或分位，不用它推导历史结论。'
+        : `Wind 估值历史数据未取得：${why}。同花顺当前估值快照不含历史估值序列或分位，不用它推导历史结论。`,
       affectedModules: ['fundamentals_report'],
       impact: 'low',
-      status: '配置 Wind MCP 后可补齐',
-      action: '在 DSH 启用并授权 wind-tools MCP 后重试；Wind 历史分位仅作为当前估值参照，不是历史日期分析或回测。',
+      status: off ? '未启用 Wind MCP（用户选择）' : '配置 Wind MCP 后可补齐',
+      action: off
+        ? '如需补齐，请在新建分析中勾选「使用 Wind MCP 补充数据」后重新运行；Wind 历史分位仅作为当前估值参照，不是历史日期分析或回测。'
+        : '在 DSH 启用并授权 wind-tools MCP 后重试；Wind 历史分位仅作为当前估值参照，不是历史日期分析或回测。',
     }))
   }
 
   if (!wind?.realtime?.ok || !(Number(wind.realtime.marketValue) > 0)) {
+    const off = wind?.enabled === false
     const why = wind?.realtime?.error || (wind?.attempted ? 'Wind 实时接口未返回有效总市值' : '当前 DSH 环境未配置或无法调用 Wind MCP')
     details.push(gapDetail({
       code: 'total_market_cap_unavailable',
       category: 'provider_failure',
       title: '总市值',
-      detail: `Wind 总市值数据未取得：${why}。同花顺快照、报表与标的目录中没有总股本/流通股本字段，不用不可靠方式反算。`,
+      detail: off
+        ? '本次未启用 Wind MCP（用户选择），未获取 Wind 总市值。同花顺快照、报表与标的目录中没有总股本/流通股本字段，不用不可靠方式反算。'
+        : `Wind 总市值数据未取得：${why}。同花顺快照、报表与标的目录中没有总股本/流通股本字段，不用不可靠方式反算。`,
       affectedModules: ['fundamentals_report'],
       impact: 'low',
-      status: '配置 Wind MCP 后可补齐',
-      action: '启用 wind-tools MCP 并使用 stock_get_realtime_analysis 的 marketvalue 字段；当前不显示总市值。',
+      status: off ? '未启用 Wind MCP（用户选择）' : '配置 Wind MCP 后可补齐',
+      action: off
+        ? '如需补齐，请在新建分析中勾选「使用 Wind MCP 补充数据」后重新运行；当前不显示总市值。'
+        : '启用 wind-tools MCP 并使用 stock_get_realtime_analysis 的 marketvalue 字段；当前不显示总市值。',
     }))
   }
 
   if (!wind?.consensus?.ok) {
+    const off = wind?.enabled === false
     const why = wind?.consensus?.error || (wind?.attempted ? 'Wind 盈利预测接口未返回有效一致预期' : '当前 DSH 环境未配置或无法调用 Wind MCP')
     details.push(gapDetail({
       code: 'consensus_unavailable',
       category: 'provider_failure',
       title: '市场一致预期与目标价预测',
-      detail: `Wind 机构一致预期未取得：${why}。目标价只能基于报告内真实数据与显式情景假设。`,
+      detail: off
+        ? '本次未启用 Wind MCP（用户选择），未获取 Wind 机构一致预期。目标价只能基于报告内真实数据与显式情景假设。'
+        : `Wind 机构一致预期未取得：${why}。目标价只能基于报告内真实数据与显式情景假设。`,
       affectedModules: ['fundamentals_report', 'research_team_decision'],
       impact: 'medium',
-      status: '配置 Wind MCP 后可补齐',
-      action: '启用 wind-tools MCP 并使用 stock_get_company_earnings_estimate；一致预期作为第三方参考展示，不冒充本报告目标价。',
+      status: off ? '未启用 Wind MCP（用户选择）' : '配置 Wind MCP 后可补齐',
+      action: off
+        ? '如需补齐，请在新建分析中勾选「使用 Wind MCP 补充数据」后重新运行；一致预期作为第三方参考展示，不冒充本报告目标价。'
+        : '启用 wind-tools MCP 并使用 stock_get_company_earnings_estimate；一致预期作为第三方参考展示，不冒充本报告目标价。',
     }))
   }
 
@@ -622,6 +637,7 @@ export async function collectResearchData({
   cacheDir,
   client = new HithinkClient(),
   windClient = null,
+  useWind = true,
   valuationAssumptions = null,
 }) {
   const startedAt = Date.now()
@@ -648,8 +664,13 @@ export async function collectResearchData({
     ['annual', 'balance', cfg.annual],
     ['annual', 'cash', cfg.annual],
   ]
-  const windReady = Boolean(windClient && windClient.available)
-  const windTask = (fn) => windReady ? settle(fn()) : Promise.resolve({ ok: false, error: '当前 DSH 环境未配置 Wind MCP' })
+  const windRequested = useWind !== false
+  const windReady = Boolean(windRequested && windClient && windClient.available)
+  const windSkipReason = !windRequested ? 'user_disabled' : (!windClient || !windClient.available ? 'unavailable' : null)
+  const windSkipError = windSkipReason === 'user_disabled'
+    ? '已按用户选择关闭 Wind MCP 补充数据'
+    : '当前 DSH 环境未配置或无法调用 Wind MCP'
+  const windTask = (fn) => windReady ? settle(fn()) : Promise.resolve({ ok: false, error: windSkipError })
   const [snapR, valR, histR, newsR, noticesR, actionsR, universeR, windValR, windRealtimeR, windEstR, ...statementResults] = await Promise.all([
     settle(client.marketSnapshot(stock.thscode, { signal })),
     settle(client.valuationSnapshot(stock.thscode, { signal })),
@@ -787,8 +808,11 @@ export async function collectResearchData({
   }
 
   const wind = {
+    enabled: windRequested,
+    requested: windRequested,
     attempted: windReady,
-    available: windReady,
+    available: Boolean(windClient && windClient.available),
+    skipReason: windReady ? null : windSkipReason,
     source: 'Wind MCP（wind-tools：估值、盈利预测、实时行情、指数与利率）',
     fetchedAt: Date.now(),
     valuation: windValR.ok ? normalizeValuation(windValR.value) : { ok: false, error: windValR.error || 'Wind 估值历史数据未取得' },
@@ -837,8 +861,11 @@ export async function collectResearchData({
               betaInfo = { ok: false, error: idxR.error }
             }
           } else {
-            riskFreeInfo = { ok: false, error: '当前 DSH 环境未配置或无法调用 Wind MCP' }
-            betaInfo = { ok: false, error: '当前 DSH 环境未配置或无法调用 Wind MCP' }
+            const why = windSkipReason === 'user_disabled'
+              ? '本次已按用户选择关闭 Wind MCP 补充数据，无法自动测算 WACC；请直接填写 WACC（%）'
+              : '当前 DSH 环境未配置或无法调用 Wind MCP，无法自动测算 WACC；请直接填写 WACC（%）'
+            riskFreeInfo = { ok: false, error: why }
+            betaInfo = { ok: false, error: why }
           }
         }
         const marketValue = wind.realtime?.ok ? wind.realtime.marketValue : null
@@ -925,7 +952,10 @@ export async function collectResearchData({
     cliVersion: cliVersion(),
     provenance: {
       source: '同花顺金融数据 CLI',
-      supplementarySource: windReady ? 'Wind MCP（wind-tools，可选）' : 'Wind MCP 未配置/不可用',
+      supplementarySource: windReady
+        ? 'Wind MCP（wind-tools，可选）'
+        : (windSkipReason === 'user_disabled' ? '未使用 Wind MCP（用户选择关闭）' : 'Wind MCP 未配置/不可用'),
+      wind: { enabled: windRequested, attempted: windReady, skipReason: windReady ? null : windSkipReason },
       capturedAt,
       fetchedAt: Date.now(),
       durationMs: Date.now() - startedAt,
@@ -934,9 +964,11 @@ export async function collectResearchData({
         'market corporate-actions', 'index catalog --tag industry', 'index constituents',
         'valuation snapshot batch (peers)',
         'special hot-stock', 'special hot-stock-trend', 'special dragon-tiger (recent 3 trading days)',
-        'Wind MCP: stock_get_company_valuation', 'Wind MCP: stock_get_company_earnings_estimate',
-        'Wind MCP: stock_get_realtime_analysis',
-        ...(valuationScenario?.wacc?.source === 'computed' ? ['Wind MCP: economic_get_indicator_series(M1000037)', 'Wind MCP: securities_get_trend(000300.SH, beta)'] : []),
+        ...(windReady ? [
+          'Wind MCP: stock_get_company_valuation', 'Wind MCP: stock_get_company_earnings_estimate',
+          'Wind MCP: stock_get_realtime_analysis',
+          ...(valuationScenario?.wacc?.source === 'computed' ? ['Wind MCP: economic_get_indicator_series(M1000037)', 'Wind MCP: securities_get_trend(000300.SH, beta)'] : []),
+        ] : []),
         'market history(adjust=forward)', 'financials income-batch/balance-sheet-batch/cash-flow-batch',
         'financials indicators', 'news stock-timeline-list', 'news notice-list', 'news notice-detail(optional)',
       ],

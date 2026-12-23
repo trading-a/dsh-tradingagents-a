@@ -359,6 +359,7 @@ window.__ModuleLoader__.load({
       const [symbol, setSymbol] = useState('')
       const [depth, setDepth] = useState(boot?.defaults?.depth || '标准')
       const [analysts, setAnalysts] = useState(boot?.defaults?.analysts || ['market', 'fundamentals', 'news', 'social'])
+      const [useWind, setUseWind] = useState(true)
       const [quick, setQuick] = useState(boot?.defaultSelection || null)
       const [deep, setDeep] = useState(boot?.defaultSelection || null)
       const [validationError, setValidationError] = useState('')
@@ -385,6 +386,10 @@ window.__ModuleLoader__.load({
         setValidationError('')
         const active = ['waccPct', 'erpPct', 'stage1GrowthPct', 'terminalGrowthPct'].some((k) => String(valuation[k] || '').trim() !== '')
           || String(valuation.stage1Years || '').trim() !== '5' || String(valuation.fadeYears || '').trim() !== '5'
+        if (active && !useWind && String(valuation.waccPct || '').trim() === '') {
+          setValidationError('未启用 Wind MCP 时无法自动测算 WACC；请在情景估值中直接填写 WACC（%），或勾选「使用 Wind MCP 补充数据」。')
+          return
+        }
         let valuationAssumptions
         if (active) {
           valuationAssumptions = {}
@@ -397,7 +402,7 @@ window.__ModuleLoader__.load({
           }
         }
         await onStart({
-          symbol: symbol.trim(), researchDepth: depth, analysts, quickModel: quick, deepModel: deep,
+          symbol: symbol.trim(), researchDepth: depth, analysts, useWind, quickModel: quick, deepModel: deep,
           ...(valuationAssumptions ? { valuationAssumptions } : {}),
         })
       }
@@ -439,11 +444,25 @@ window.__ModuleLoader__.load({
               )),
             ),
           ),
+          h('div', { className: 'dsr-field' },
+            h('label', { className: 'dsr-check', htmlFor: 'dsr-use-wind', title: 'Wind MCP 为可选数据源；关闭后本次分析不会调用 Wind MCP。' },
+              h('input', { id: 'dsr-use-wind', type: 'checkbox', checked: useWind, onChange: () => setUseWind((v) => !v), disabled: submitting }),
+              h('span', null, '使用 Wind MCP 补充数据（可选）',
+                h('small', null, useWind
+                  ? '补充估值历史分位、总市值、机构一致预期；自动 WACC 也依赖 Wind。'
+                  : '本次仅使用同花顺数据，不调用 Wind MCP；相关项将列入数据缺口。')),
+            ),
+            boot?.wind && boot.wind.available === false
+              ? h('div', { className: 'dsr-note', style: { marginTop: 4 } }, '未检测到 Wind MCP 工具（wind-tools）；仍可勾选，但取数失败时相关项会标记为数据缺口。')
+              : null,
+          ),
           h(ModelSelect, { label: '快速模型（分析师/辩论/交易员/提取）', value: quick, onChange: setQuick, options, defaultSelection: boot?.defaultSelection, disabled: submitting }),
           h(ModelSelect, { label: '深度模型（研究经理/风控经理）', value: deep, onChange: setDeep, options, defaultSelection: boot?.defaultSelection, disabled: submitting }),
           h('details', { className: 'dsr-field', style: { marginBottom: 10 } },
             h('summary', { style: { cursor: 'pointer', fontSize: 12.5, fontWeight: 600, marginBottom: 4 } }, '情景估值（可选，需填写您的假设）'),
-            h('div', { className: 'dsr-note', style: { margin: '4px 0 8px', lineHeight: 1.6 } }, '不填则不生成 DCF，也不影响普通分析。WACC 与 ERP 二选一：填 WACC 直接使用；WACC 留空时自动用 Wind 无风险利率、Beta 与税后债务成本测算，需填写 ERP。所有输入只作为显式假设，报告会与真实数据分开标注。'),
+            h('div', { className: 'dsr-note', style: { margin: '4px 0 8px', lineHeight: 1.6 } }, useWind
+              ? '不填则不生成 DCF，也不影响普通分析。WACC 与 ERP 二选一：填 WACC 直接使用；WACC 留空时自动用 Wind 无风险利率、Beta 与税后债务成本测算，需填写 ERP。所有输入只作为显式假设，报告会与真实数据分开标注。'
+              : '不填则不生成 DCF，也不影响普通分析。当前已关闭 Wind MCP 补充数据，无法自动测算 WACC；请在下方直接填写 WACC（%）。所有输入只作为显式假设，报告会与真实数据分开标注。'),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 } },
               numField('waccPct', 'WACC（%）— 留空自动', '例如 8.5'),
               numField('erpPct', '股权风险溢价 ERP（%）', '例如 6'),
@@ -454,7 +473,9 @@ window.__ModuleLoader__.load({
             ),
             h('button', { type: 'button', className: 'dsr-btn dsr-btn-link', style: { marginTop: 6, paddingLeft: 0 }, disabled: submitting, onClick: fillExampleValuation }, '填入示例参数（可修改，不代表预测）'),
           ),
-          h('div', { className: 'dsr-note', style: { margin: '6px 0 10px' } }, '仅基于当前行情和当前数据；不提供历史日期回放。Wind 补充的估值历史分位/总市值/一致预期与同花顺行业、财报数据分别标注来源；社交平台等缺口会在报告中明确标注。'),
+          h('div', { className: 'dsr-note', style: { margin: '6px 0 10px' } }, useWind
+            ? '仅基于当前行情和当前数据；不提供历史日期回放。Wind 补充的估值历史分位/总市值/一致预期与同花顺行业、财报数据分别标注来源；社交平台等缺口会在报告中明确标注。'
+            : '仅基于当前行情和当前数据；不提供历史日期回放。本次已关闭 Wind MCP 补充数据，仅使用同花顺数据；相关数据缺口会在报告中明确标注。'),
           h('button', { type: 'submit', className: 'dsr-btn dsr-btn-primary', disabled: submitting || !symbol.trim() || !connected || analysts.length === 0 },
             submitting ? '提交中…' : '开始分析'),
         ),
@@ -471,7 +492,7 @@ window.__ModuleLoader__.load({
               h('h2', { style: { margin: 0 } }, run.stockName ? `${run.stockName}（${run.thscode || run.ticker}）` : (run.symbolQuery || '正在解析标的')),
               h('span', { className: 'dsr-badge ' + badgeClass(run.status) }, statusLabel(run.status)),
             ),
-            h('div', { className: 'dsr-small', style: { marginTop: 5 } }, `${run.researchDepth} 深度 · ${run.analysts.join(' / ')} · 创建于 ${formatTime(run.createdAt)}`),
+            h('div', { className: 'dsr-small', style: { marginTop: 5 } }, `${run.researchDepth} 深度 · ${run.analysts.join(' / ')} · ${run.useWind === false ? '不使用 Wind MCP' : '使用 Wind MCP'} · 创建于 ${formatTime(run.createdAt)}`),
           ),
           active ? h('button', { className: 'dsr-btn dsr-btn-danger', onClick: onCancel, disabled: cancelling }, cancelling ? '取消中…' : '取消分析') : null,
         ),
@@ -563,6 +584,13 @@ window.__ModuleLoader__.load({
       const windFact = dataFacts.wind
       const attentionFact = dataFacts.attention
       const scenario = report.valuation_scenario
+      const windMode = windFact?.attempted ? 'used'
+        : windFact?.enabled === false ? 'disabled'
+        : windFact?.enabled === true ? 'unavailable' : 'none'
+      const windSourceLabel = windMode === 'used' ? '同花顺金融数据 + Wind MCP 补充'
+        : windMode === 'disabled' ? '同花顺金融数据（已按选择关闭 Wind MCP）'
+        : windMode === 'unavailable' ? '同花顺金融数据（Wind MCP 不可用）'
+        : '同花顺金融数据（当前快照）'
       const active = modules.find((m) => m.key === activeModule) || modules[0]
       const modText = active ? (report.reports?.[active.key] || '（该模块暂无内容）') : ''
       const metaItems = [
@@ -573,7 +601,7 @@ window.__ModuleLoader__.load({
         ['参与分析师', (report.analysts || []).join('、') || '—'],
         ['模型', report.model_info || '—'],
         ['耗时 / tokens', `${report.execution_time ?? '—'} 秒 / ${report.tokens_used ?? '—'}`],
-        ['数据来源', windFact?.attempted ? '同花顺金融数据 + Wind MCP 补充' : '同花顺金融数据（当前快照）'],
+        ['数据来源', windSourceLabel],
         ...(industryFact ? [['行业归属', `${industryFact.name}（${industryFact.code}）· ${industryFact.peerCount ?? 0} 家同业样本`]] : []),
         ...(dividendFact ? [['近 12 个月现金股息率（近似）', typeof dividendFact.trailing12mPct === 'number' ? `${dividendFact.trailing12mPct.toFixed(2)}%` : '未计算']] : []),
         ...(windFact?.realtime?.marketValueYi != null ? [['总市值（Wind）', `${fmtNum(windFact.realtime.marketValueYi)} 亿元`]] : []),

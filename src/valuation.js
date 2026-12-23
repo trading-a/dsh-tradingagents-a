@@ -212,10 +212,12 @@ export function computeScenarioModel({
     sensitivity.push(row)
   }
   const warnings = []
+  const hasMarketValue = Number.isFinite(Number(marketValue)) && Number(marketValue) > 0
   if (waccInfo.source === 'computed') {
     if (waccBase < 5) warnings.push(`自动测算 WACC 仅 ${round(waccBase, 2)}%，处于较低水平，结果对折现率高度敏感；请检查 ERP/Beta 假设，或直接填写 WACC。`)
     if (waccBase > 20) warnings.push(`自动测算 WACC 为 ${round(waccBase, 2)}%，处于较高水平，请检查 ERP/Beta 与债务成本假设。`)
   }
+  if (!hasMarketValue) warnings.push('未取得总市值（Wind MCP 未启用或不可用），无法换算隐含股价或相对当前市值的上涨空间；仅输出企业价值与股权价值。')
   if (scenarios.some((s) => !s.ok)) warnings.push('部分机械情景因 WACC 未高于永续增长率至少 0.2 个百分点而无效。')
   return {
     ok: true,

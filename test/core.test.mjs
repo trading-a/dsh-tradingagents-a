@@ -11,14 +11,16 @@ import { ResearchEngine } from '../src/engine.js'
 import { selectIndustry, summarizePeerValuations } from '../src/industry.js'
 import { dataFacts, formatFundamentalsForAnalyst } from '../src/format.js'
 import {
-  parseNumber, normalizeValuation, normalizeRealtime, normalizeEstimate, normalizeTenYearYield,
+  parseNumber, normalizeValuation, normalizeRealtime, normalizeEstimate, normalizeTenYearYield, findWindToolName,
 } from '../src/wind.js'
 import {
   normalizeValuationAssumptions, extractDcfInputs, computeScenarioModel,
 } from '../src/valuation.js'
 import { registerRoutes } from '../src/routes.js'
+import { registerTools } from '../src/tools.js'
 import { ROUTE_PREFIX } from '../src/common.js'
 import { renderReportMarkdown, DISPLAY_MODULES, MODULE_ALIASES } from '../src/common.js'
+import { buildGapDetails } from '../src/data.js'
 
 function barsFromCloses(closes) {
   return closes.map((close, i) => ({
@@ -192,11 +194,30 @@ test('engine queues and cancels a task without starting model calls', async () =
     assert.equal(run.status, 'queued')
     assert.equal(run.models.quick.provider, 'test-provider')
     assert.deepEqual(run.analysts, ['market', 'fundamentals', 'news', 'social'])
+    assert.equal(run.useWind, true)
     const cancelled = await engine.cancel(run.runId)
     assert.equal(cancelled.status, 'cancelled')
     assert.match(cancelled.error, /取消/)
     const detail = await engine.getRunDetail(run.runId)
     assert.equal(detail.run.status, 'cancelled')
+
+    const noWind = await engine.startAnalysis({ symbol: '600519', researchDepth: '标准', useWind: false })
+    assert.equal(noWind.useWind, false)
+    assert.equal((await engine.getRunDetail(noWind.runId)).run.useWind, false)
+    await engine.cancel(noWind.runId)
+
+    const manual = await engine.startAnalysis({
+      symbol: '600519', useWind: false,
+      valuationAssumptions: { waccPct: 8.5, stage1GrowthPct: 5, terminalGrowthPct: 2 },
+    })
+    assert.equal(manual.useWind, false)
+    assert.equal(manual.valuationAssumptions.waccPct, 8.5)
+    await engine.cancel(manual.runId)
+
+    await assert.rejects(engine.startAnalysis({
+      symbol: '600519', useWind: false,
+      valuationAssumptions: { erpPct: 6, stage1GrowthPct: 5, terminalGrowthPct: 2 },
+    }), /未启用 Wind MCP 时无法自动测算 WACC/)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
@@ -273,6 +294,11 @@ test('fundamental pack exposes industry peers, peer multiples and trailing cash 
   assert.ok(text.includes('泸州老窖（000568）'))
   assert.ok(text.includes('PE(TTM)'))
   assert.ok(text.includes('近 12 个月现金股息率（近似）= 1.67%'))
+  const noWindText = formatFundamentalsForAnalyst({
+    ...data,
+    wind: { enabled: false, attempted: false, valuation: { ok: false }, realtime: { ok: false }, consensus: { ok: false } },
+  })
+  assert.ok(noWindText.includes('用户选择不使用 Wind MCP 补充数据'))
   const facts = dataFacts(data)
   assert.equal(facts.industry.name, '白酒')
   assert.equal(facts.industry.peerCount, 18)
@@ -348,6 +374,60 @@ test('scenario DCF uses explicit assumptions, supports auto WACC and flags inval
   const invalid = computeScenarioModel({ base, assumptions: normalizeValuationAssumptions({ waccPct: 2.2, stage1GrowthPct: 5, terminalGrowthPct: 2 }), marketValue: 1e11, marketPrice: 100 })
   assert.equal(invalid.ok, false)
   assert.match(invalid.error, /WACC 必须高于永续增长率/)
+  const noMarket = computeScenarioModel({ base, assumptions })
+  assert.equal(noMarket.ok, true)
+  assert.equal(noMarket.wacc.source, 'user')
+  assert.equal(noMarket.scenarios[0].impliedPrice, null)
+  assert.ok(noMarket.warnings.some((w) => w.includes('未取得总市值')))
+})
+
+test('wind opt-out produces user-choice gaps, facts and tool option', () => {
+  const wind = {
+    enabled: false, requested: false, attempted: false, available: true, skipReason: 'user_disabled',
+    valuation: { ok: false, error: '已按用户选择关闭 Wind MCP 补充数据' },
+    realtime: { ok: false, error: '已按用户选择关闭 Wind MCP 补充数据' },
+    consensus: { ok: false, error: '已按用户选择关闭 Wind MCP 补充数据' },
+  }
+  const details = buildGapDetails({
+    snapshotOk: true,
+    valuationOk: true,
+    statements: {
+      quarterly: { income: { ok: true, records: [] }, balance: { ok: true, records: [] }, cash: { ok: true, records: [] } },
+      annual: { income: { ok: true, records: [] }, balance: { ok: true, records: [] }, cash: { ok: true, records: [] } },
+    },
+    indicatorSeries: [],
+    news: { items: [{}], pages: 1, truncated: false },
+    notices: { items: [{}], pages: 1, truncated: false },
+    indicators: {},
+    industry: { ok: true, name: '白酒', code: '881273.TI', stale: false, failedIndexCount: 0, peerTotal: 1, peerCount: 0, valuation: { ok: true } },
+    industryError: null,
+    dividendYield: { ok: true },
+    wind,
+    valuationScenario: null,
+    attention: { ok: true, errors: [] },
+  })
+  const windGaps = details.filter((d) => ['valuation_history_unavailable', 'total_market_cap_unavailable', 'consensus_unavailable'].includes(d.code))
+  assert.equal(windGaps.length, 3)
+  for (const gap of windGaps) {
+    assert.match(gap.detail, /用户选择/)
+    assert.match(gap.status, /用户选择/)
+    assert.match(gap.action, /使用 Wind MCP 补充数据/)
+  }
+  const facts = dataFacts({ wind })
+  assert.equal(facts.wind.enabled, false)
+  assert.equal(facts.wind.requested, false)
+  assert.equal(facts.wind.attempted, false)
+  assert.equal(facts.wind.skipReason, 'user_disabled')
+
+  const fakeCtx = { tools: { getAll: () => [{ name: 'mcp__wind-tools__market_call_tool' }] } }
+  assert.equal(findWindToolName(fakeCtx), 'mcp__wind-tools__market_call_tool')
+  assert.equal(findWindToolName({ tools: { getAll: () => [] } }), null)
+
+  const defs = []
+  registerTools({ effect(fn) { fn() }, tools: { register(def) { defs.push(def); return () => {} } } }, { ready: Promise.resolve() })
+  const start = defs.find((d) => d.name === 'stock_research_start')
+  assert.equal(start.parameters.properties.useWind.type, 'boolean')
+  assert.ok(start.parameters.properties.useWind.description.includes('默认 true'))
 })
 
 test('guide route exposes bundled tutorial sections for the in-plugin tutorial dialog', async () => {

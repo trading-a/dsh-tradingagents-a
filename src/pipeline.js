@@ -192,6 +192,7 @@ export async function executePipeline({ ctx, store, runId, signal, client = new 
   const data = await collectResearchData({
     query: run.symbolQuery, depth: run.researchDepth, analysts: selectedAnalysts,
     capturedAt, signal, client, cacheDir: store.baseDir, windClient,
+    useWind: run.useWind !== false,
     valuationAssumptions: run.valuationAssumptions || null,
   })
   throwIfAborted(signal)
@@ -505,6 +506,8 @@ export async function executePipeline({ ctx, store, runId, signal, client = new 
       cliVersion: data.cliVersion,
       generatedAt: Date.now(),
       currentTimeOnly: true,
+      useWind: data.wind?.enabled !== false,
+      windUsed: data.wind?.attempted === true,
       corrections: ['risk_manager reads trader_investment_plan'],
       warnings,
     },

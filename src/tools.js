@@ -58,12 +58,13 @@ export function registerTools(ctx, engine) {
         symbol: { type: 'string', description: 'A 股代码或名称，例如 600519 / 600519.SH / 贵州茅台' },
         researchDepth: { type: 'string', enum: DEPTH_NAMES, description: '研究深度：快速/基础/标准/深度/全面，默认标准' },
         analysts: { type: 'array', items: { type: 'string', enum: ANALYST_KEYS }, description: '参与分析的分析师 key：market/fundamentals/news/social；默认四名全部启用' },
+        useWind: { type: 'boolean', description: '是否使用 Wind MCP 补充数据（估值历史分位、总市值、机构一致预期，以及自动 WACC 所需的无风险利率与 Beta）。默认 true；设为 false 时本次仅使用同花顺数据，不调用 Wind MCP。' },
         quickModel: modelSchema('快速模型（分析师、辩论、交易员、风控角色、决策提取）'),
         deepModel: modelSchema('深度模型（研究经理、风控经理）'),
         valuationAssumptions: {
           type: 'object',
           additionalProperties: false,
-          description: '可选 P2 情景估值假设；不填则不生成 DCF。WACC 与 ERP 二选一（填 WACC 直接用；只填 ERP 时自动用 Wind 无风险利率、Beta 和税后债务成本测算 WACC）。百分比传百分点数字（例如 6 表示 6%）。',
+          description: '可选 P2 情景估值假设；不填则不生成 DCF。WACC 与 ERP 二选一（填 WACC 直接用；只填 ERP 时自动用 Wind 无风险利率、Beta 和税后债务成本测算 WACC，需要启用 Wind MCP）。百分比传百分点数字（例如 6 表示 6%）。',
           properties: {
             waccPct: { type: 'number', description: '用户指定 WACC（%），如 8.5' },
             erpPct: { type: 'number', description: '股权风险溢价假设（%），自动 WACC 时使用，如 6' },
@@ -84,6 +85,7 @@ export function registerTools(ctx, engine) {
         text: [
           `已创建当前时点研究任务：${run.runId}`,
           `标的：${run.symbolQuery}；深度：${run.researchDepth}；分析师：${run.analysts.join('、')}`,
+          `Wind MCP 补充数据：${run.useWind === false ? '不使用（仅同花顺数据）' : '使用（不可用时相关项标记为缺口）'}`,
           `状态：${statusLabel(run.status)}。任务将在后台运行（标准深度通常约 16 次模型调用，需要数分钟）。`,
           `查询进度：stock_research_status({ runId: "${run.runId}" })`,
           `读取报告：stock_research_get_report({ runId: "${run.runId}" })`,
@@ -229,6 +231,8 @@ export function registerTools(ctx, engine) {
         else lines.push(`- 总市值：未取得（${windFact.realtimeError || 'Wind 不可用'}）`)
         if (windFact.consensusOk) lines.push(`- 机构一致预期（第三方，不是本报告目标价）：${windFact.consensus?.rating || '—'}；${windFact.consensus?.institutionCount ?? '—'} 家；一致目标价 ${windFact.consensus?.consensusTargetPrice ?? '—'} 元。`)
         else lines.push(`- 一致预期：未取得（${windFact.consensusError || 'Wind 不可用'}）`)
+      } else if (windFact?.enabled === false) {
+        lines.push('', '## Wind 补充数据（第三方）', '- 本次未使用 Wind MCP 补充数据（用户选择关闭）。')
       }
       if (scenario) {
         lines.push('', '## 情景估值（用户假设的机械测算，不是预测或目标价）')

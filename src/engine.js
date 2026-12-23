@@ -9,6 +9,7 @@ import { executePipeline } from './pipeline.js'
 import { ResearchStore } from './store.js'
 import { renderReportMarkdown } from './common.js'
 import { normalizeValuationAssumptions } from './valuation.js'
+import { findWindToolName } from './wind.js'
 
 function publicRun(run) {
   if (!run) return undefined
@@ -45,6 +46,7 @@ function publicRun(run) {
     dataGapDetails: run.dataGapDetails || [],
     dataFacts: run.dataFacts || null,
     valuationAssumptions: run.valuationAssumptions || null,
+    useWind: run.useWind !== false,
   }
 }
 
@@ -152,10 +154,16 @@ export class ResearchEngine {
     const fallback = await this.getDefaultSelection()
     const quick = this.normalizeSelection(input.quickModel ?? input.quick, fallback, '快速模型')
     const deep = this.normalizeSelection(input.deepModel ?? input.deep, fallback, '深度模型')
+    const useWind = !(input.useWind === false || input.useWind === 'false' || input.useWind === 0 || input.useWind === '0')
     let valuationAssumptions = null
     try {
       valuationAssumptions = normalizeValuationAssumptions(input.valuationAssumptions ?? input.valuation ?? null)
     } catch (error) {
+      error.status = 400
+      throw error
+    }
+    if (valuationAssumptions && valuationAssumptions.waccPct === undefined && !useWind) {
+      const error = new Error('未启用 Wind MCP 时无法自动测算 WACC；请在情景估值中直接填写 WACC（%），或勾选「使用 Wind MCP 补充数据」。')
       error.status = 400
       throw error
     }
@@ -177,6 +185,7 @@ export class ResearchEngine {
       analysts,
       models: { quick, deep },
       valuationAssumptions: valuationAssumptions || null,
+      useWind,
       currentStage: '排队中',
       stageKey: 'queued',
       progress: 0,
@@ -191,6 +200,7 @@ export class ResearchEngine {
     await this.store.createRun(run)
     await this.store.saveArtifact(runId, 'request.json', {
       symbol: symbolQuery, researchDepth, analysts, models: { quick, deep },
+      useWind,
       ...(valuationAssumptions ? { valuationAssumptions } : {}),
       requestedAt: new Date(now).toISOString(), mode: 'current-time',
     })
@@ -342,6 +352,7 @@ export class ResearchEngine {
   }
 
   async bootstrap() {
+    const windTool = findWindToolName(this.ctx)
     const [auth, catalog, defaultSelection] = await Promise.all([
       this.authStatus({ refresh: false }),
       this.getModelCatalog().catch(() => ({ default: null, groups: [], routableProviders: [], failures: [] })),
@@ -358,6 +369,7 @@ export class ResearchEngine {
       modules: DISPLAY_MODULES,
       reports: this.listRuns(),
       dataDir: this.store.baseDir,
+      wind: { available: Boolean(windTool), toolName: windTool || null },
     }
   }
 

@@ -307,6 +307,8 @@ export function formatFundamentalsForAnalyst(data) {
     } else {
       lines.push(`- Wind 机构一致预期缺失：${wind.consensus?.error || '未返回数据'}`)
     }
+  } else if (wind?.enabled === false) {
+    lines.push('未启用：用户选择不使用 Wind MCP 补充数据；历史估值分位、总市值、机构一致预期和自动 WACC 所需数据未提供。')
   } else {
     lines.push('缺失：当前 DSH 环境未配置或无法调用 Wind MCP（wind-tools）；历史估值分位、总市值和一致预期不可用。')
   }
@@ -443,7 +445,10 @@ export function dataFacts(data) {
     } : null,
     gapDetails: data.gapDetails || [],
     wind: data.wind ? {
+      enabled: typeof data.wind.enabled === 'boolean' ? data.wind.enabled : null,
+      requested: typeof data.wind.requested === 'boolean' ? data.wind.requested : null,
       attempted: data.wind.attempted === true,
+      skipReason: data.wind.skipReason || null,
       valuationOk: data.wind.valuation?.ok === true,
       valuationError: data.wind.valuation?.ok ? null : (data.wind.valuation?.error || null),
       current: data.wind.valuation?.ok ? data.wind.valuation.current : null,

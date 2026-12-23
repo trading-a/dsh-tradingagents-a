@@ -2,7 +2,7 @@
 
 GitHub 仓库：https://github.com/trading-a/dsh-tradingagents-a
 
-一个 DeepSeek Harness（DSH）原生 A 股单股研究插件。技术包名与 DSH 插件条目名为 `dsh-tradingagents-a`，中文名为 **A股单股研究**（界面标题与侧栏入口均显示此名称）。它用同花顺当前数据与 Wind MCP 可选补充数据，在 DSH 内运行 TradingAgents-A 风格的多角色研究流程，并生成 12 个展示模块（JSON 保留 13 个原始模块键）的研究报告。Host 端只用 JavaScript + Node 内置模块，不依赖 Python、MongoDB、Redis 或 TradingAgents-A 的 Python 运行时。
+一个 DeepSeek Harness（DSH）原生 A 股单股研究插件。技术包名与 DSH 插件条目名为 `dsh-tradingagents-a`，中文名为 **A股单股研究**（界面标题与侧栏入口均显示此名称）。它以同花顺当前数据为主，并可在新建分析时选择是否使用 Wind MCP 补充数据，在 DSH 内运行 TradingAgents-A 风格的多角色研究流程，并生成 12 个展示模块（JSON 保留 13 个原始模块键）的研究报告。Host 端只用 JavaScript + Node 内置模块，不依赖 Python、MongoDB、Redis 或 TradingAgents-A 的 Python 运行时。
 
 > 本项目只用于研究与技术演示，不构成投资建议。目标价/评级仅在数据与假设支持时给出；数据缺失会明确标注。
 
@@ -27,10 +27,11 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 - **快慢双模型 + 思考等级**：基于 DSH 模型目录，可分别选择快速模型与深度模型，并在模型声明支持时选择思考等级（如 low / medium / high）。
 - **同花顺行业与同业（P0）**：`index catalog --tag industry`（881 级行业指数）+ 成分股缓存，识别主要行业与同行业公司；用 `valuation snapshot` 批量计算 PE/PB/PS/PCF 的中位数、四分位、有效样本数和本公司分位。
 - **近 12 个月现金股息率（近似，P0）**：汇总过去 365 天除权日每股现金分红，再除以当前价；标注税前、事件口径、当前价近似。
-- **Wind 补充数据（P1，可选但推荐）**：
+- **Wind 补充数据（P1，可选但推荐；界面可勾选是否使用）**：
   - Wind 估值历史趋势：PE/PB/PS/PCF/EV/股息率的 3 年、5 年分位与区间；
   - Wind 实时总市值、最新价、PE、PB、股息率；
   - Wind 机构一致预期：一致评级、机构家数、一致目标价、未来财年预测和最新评级明细（作为第三方参考，**不是**本报告模型目标价）。
+  - 新建分析表单中可取消勾选「使用 Wind MCP 补充数据」：本次仅使用同花顺数据，不会调用 Wind MCP；相关项会按用户选择关闭列入结构化数据缺口。
 - **市场关注度代理（P1）**：同花顺热股榜 Top100、近 30 天个股热榜排名走势、最近 3 个交易日龙虎榜匹配。它们只代表市场关注度/交易热度，**不能替代社交平台情绪**。
 - **情景估值（P2）**：可选的用户假设面板；基准/保守/乐观三情景 + WACC × 永续增长率 3×3 敏感性表。支持直接填写 WACC，或填写 ERP 后自动用 Wind 10 年期国债收益率、Blume 调整 Beta、税后债务成本与市值权重测算 WACC。
 - **结构化数据缺口**：每项缺口包含来源分类、影响模块、影响程度、状态和建议；页面、JSON 与 Markdown 导出一致展示。
@@ -40,9 +41,11 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 
 1. **升级 DSH**：要求 DSH `^0.3.0-rc.4`（当前在 `0.3.0-rc.4` 验证）。
 2. **安装同花顺数据前置插件**：在 DSH 中安装并启用 `@hithink-tech/dsh-finance`（界面名称通常为「同花顺金融数据」），连接同花顺账号并确认已连接。插件会复用该插件自带的 `@hithink-tech/hithink-finance-cli`。
-3. **（可选但推荐）配置 Wind MCP**：需要你自己的 Wind 数据权限/MCP token，并把 MCP 服务器名配置为 `wind-tools`。不配置时，基础分析、行业同业、股息率仍可使用；Wind 估值历史、总市值和一致预期会显示为数据缺口。
-4. **安装本插件**：在 DSH 插件管理界面选择「从本地目录安装」，指向本目录（`plugins/dsh-tradingagents-a`）；开发者也可以使用 DSH 的 `plugin_manager install_bundle` 工具安装该绝对路径。
-5. 在 DSH 左侧打开 **A股单股研究**，输入 A 股代码/名称，选择深度、分析师、模型与思考等级；需要 DCF 时展开「情景估值（可选，需填写您的假设）」，填写假设或点击「填入示例参数」。点击 **开始分析**。
+3. **（可选但推荐）配置 Wind MCP**：需要你自己的 Wind 数据权限/MCP token，并把 MCP 服务器名配置为 `wind-tools`。不配置时，基础分析、行业同业、股息率仍可使用；Wind 估值历史、总市值和一致预期会显示为数据缺口。新建分析表单提供「使用 Wind MCP 补充数据（可选）」复选框，可按次选择启用或关闭。
+4. **安装本插件（任选一种）**：
+   - **通过仓库地址安装**：在 DSH 打开 **插件** → **添加插件**，输入 `https://github.com/trading-a/dsh-tradingagents-a.git`，点击 **安装**。
+   - **克隆到本地后安装**：先执行 `git clone https://github.com/trading-a/dsh-tradingagents-a.git`，再在 DSH 打开 **插件** → **添加插件**，选择克隆得到的 `dsh-tradingagents-a` 目录并安装。
+5. 在 DSH 左侧打开 **A股单股研究**，输入 A 股代码/名称，选择深度、分析师、模型与思考等级，并按需勾选或取消「使用 Wind MCP 补充数据（可选）」；需要 DCF 时展开「情景估值（可选，需填写您的假设）」，填写假设或点击「填入示例参数」（关闭 Wind 时自动 WACC 不可用，请直接填写 WACC）。点击 **开始分析**。
 6. 分析在后台运行，可关闭页面后回来查看；完成后查看 12 个模块、关键指标、Wind 补充数据、情景估值结果与结构化数据缺口；可复制当前模块或下载 Markdown。
 7. 首次使用可点击页面右上角 **「使用教程」**：插件内弹窗直接展示本 README 与 `docs/` 中的安装、使用和数据口径文档，无需离开 DSH 或打开外部文件。
 
@@ -68,14 +71,14 @@ TauricResearch/TradingAgents 是 Tauric Research 开源的 Agentic Finance Resea
 
 - **仅 A 股、仅当前时点**：不提供历史日期回放、回测或 PDF 导出。P1 的历史估值分位仅用于解读当前估值，不是历史时点分析。
 - **Wind 与同花顺的估值口径可能不同**：例如同一日 600519 在同花顺的 `pb_mrq` 与 Wind 的 `PB(LF/MRQ)` 可能不同。Wind 历史分位必须和 Wind 自己的当前值对应阅读；报告中来源分别标注，不静默混用。
-- **生命周期/数据缺口**：社交平台真实讨论、KOL 观点、散户—机构情绪分歧当前未接入；DCF 参数是显式假设；用户不填情景假设时不生成 DCF；Wind 权限不足或 MCP 不可用时对应项标为缺口并说明。
+- **生命周期/数据缺口**：社交平台真实讨论、KOL 观点、散户—机构情绪分歧当前未接入；DCF 参数是显式假设；用户不填情景假设时不生成 DCF；Wind 权限不足或 MCP 不可用时对应项标为缺口并说明。用户在新建分析表单取消勾选「使用 Wind MCP 补充数据」后，本次不会调用 Wind MCP，相关项会标注为「未启用 Wind MCP（用户选择）」，可随时重新勾选后再运行。
 - **DCF 是机械测算**：简化 FCFF 与 WACC 自动测算均存在口径限制，结果对假设高度敏感，不构成目标价或预测。请阅读报告中的假设、警告与敏感性表。
 - **Wind 利率指标**：当前连接账号对部分中债 10 年期指标无权限；插件默认使用有权限的 `M1000037`（中国:银行间国债到期收益率:10年）。如需其他口径，请按 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) 调整。
 - **行业分类**：采用同花顺 881 级行业指数口径，不等同于申万/中信/GICS；同业比较目前以估值倍数为主。
 
 ## 隐私与数据流
 
-- 同花顺数据通过本机同花顺 CLI 获取；Wind 补充数据通过 DSH 的 Wind MCP 工具获取。
+- 同花顺数据通过本机同花顺 CLI 获取；仅当勾选「使用 Wind MCP 补充数据」时，Wind 补充数据才通过 DSH 的 Wind MCP 工具获取。
 - 数据包与运行记录只保存在本机 `~/.dsh/stock-research/`，不自动上传或跨设备同步。
 - 选定的行情、财务、新闻/公告摘要、行业/同业、Wind 补充摘录会进入模型提示词，并发送给你在 DSH 中选择的模型 provider。
 - 插件不保存模型 API Key，也不自行读取或打印 DSH 凭据；Wind MCP 调用通过 DSH 工具注册表完成。

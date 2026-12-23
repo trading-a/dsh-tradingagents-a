@@ -53,6 +53,7 @@ UI / Agent tool / HTTP route
 
 - `src/wind.js` 的 `WindClient` 通过 `ctx.tools.execute` 调用 DSH 工具 `mcp__wind-tools__market_call_tool`，参数为 `{ toolName, arguments: JSON.stringify(args) }`。
 - 默认工具名 `mcp__wind-tools__market_call_tool`；插件会尝试从当前 scope 的 `ctx.tools.getAll` 找到以 `wind-tools__market_call_tool` 结尾的名字。
+- 新建分析表单的「使用 Wind MCP 补充数据（可选）」复选框与 `stock_research_start` 的 `useWind` 参数（默认 `true`）会写入 `run.json` / `request.json`；`useWind=false` 时 `collectResearchData` 不创建任何 Wind 请求，`wind.enabled=false`、`attempted=false`、`skipReason="user_disabled"`，相关缺口标注为「未启用 Wind MCP（用户选择）」。`/api/bootstrap` 返回 `wind.available` 供界面提示检测结果。
 - 工具路径（`stock_research_start`）会把 `exec.agent` 传给 `executePipeline`，Wind 调用在发起会话的 agent 上下文中执行。Web UI 触发的运行没有 agent 上下文时，调用走 unscoped root；若 DSH 版本或授权不允许，Wind 失败会被记录为数据缺口而不是中断分析。
 - 所有 Wind 调用默认串行，最小间隔 900ms；识别到 QPS/每秒/频率/429/rate-limit 类错误会自动等待并重试最多 3 次。Wind 返回文本兼容 `content[].text`、`value`、`value` JSON 等形状。
 - 当前账号 `M1000037` 可用；`S0059749`、`M1000166`、`M1001110` 被账号侧剔除。不要在代码中假定所有 EDB 指标都有权限。
@@ -87,7 +88,7 @@ UI / Agent tool / HTTP route
 
 - `ResearchStore` 位于 `~/.dsh/stock-research/runs/<runId>/`，采用临时文件+rename 原子写；
 - 启动时扫描遗留 `queued/running` 并标 `interrupted`；
-- `request.json` 保存输入（含 `valuationAssumptions`）；`report.json` 保存 `valuation_scenario`、`data_gap_details`、`meta.dataFacts`（含 Wind 与注意力摘要）；
+- `request.json` 保存输入（含 `useWind` 与 `valuationAssumptions`）；`report.json` 保存 `valuation_scenario`、`data_gap_details`、`meta.dataFacts`（含 Wind 的 `enabled/attempted/skipReason` 与注意力摘要）；
 - 行业缓存按 24 小时复用；过期且刷新失败时使用旧缓存并在报告中记 `industry_cache_stale` 缺口。
 
 ## 6. 测试与本地开发

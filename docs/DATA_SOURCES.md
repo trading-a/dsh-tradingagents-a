@@ -46,6 +46,8 @@
 
 通过 DSH 的 `mcp__wind-tools__market_call_tool` 调用以下数据接口；插件使用 DSH 工具注册表执行调用，不直接读取或打印凭据。
 
+新建分析表单的「使用 Wind MCP 补充数据（可选）」复选框（工具参数 `useWind`，默认 `true`）控制本次是否调用 Wind MCP：取消勾选后插件不会发起任何 Wind 请求，也不会把 Wind 接口列入 `data/provenance.json` 的 `endpoints`；报告与数据包中 `wind.enabled=false`、`wind.attempted=false`、`wind.skipReason="user_disabled"`，相关项以「未启用 Wind MCP（用户选择）」缺口展示。自动 WACC 依赖 Wind 利率、指数和总市值，关闭 Wind 时请直接填写 WACC（%）。
+
 | 数据 | Wind 接口 | 用途 |
 | --- | --- | --- |
 | 估值当前与 3/5 年分位 | `stock_get_company_valuation` | PE/PB/PS/PCF/EV/股息率当前值、历史分位、区间、中位数、可比公司 |
@@ -109,6 +111,7 @@
 | --- | --- |
 | 社交平台真实讨论、KOL 观点、散户—机构分歧 | 不编造；情绪分析师只用媒体/公告倾向 + 热榜/龙虎榜关注度代理；未来需授权数据源 |
 | Wind MCP 不可用/无权限 | 历史估值分位、总市值、一致预期会显示为结构化缺口；同花顺基础分析继续 |
+| 用户关闭 Wind MCP（`useWind=false`） | 不调用 Wind MCP；相关项显示为「未启用 Wind MCP（用户选择）」缺口；同花顺基础分析继续 |
 | 个股季度/年度报表某些期失败 | 缺口列出对应报表与错误；插件对报表请求做一次重试 |
 | 股息率/热榜/龙虎榜接口失败 | 对应项缺失并记录缺口；不阻断其他分析 |
 | 行业分类为同花顺口径 | 报告中标注不是申万/中信/GICS；后续可接更标准分类 |
@@ -118,4 +121,4 @@
 
 - 每次运行开始时冻结 `capturedAt`；新闻/公告按冻结时点过滤；日线窗口为 `capturedAt - 365 天` 至 `capturedAt`。
 - 同花顺快照时间戳、Wind `TradingTime`、行业缓存时间、Wind 估值快照时间和 DCF 计算时间分别记录在数据包/报告 `meta` 中。
-- 页面元信息的「数据来源」会标明是否使用了 Wind MCP 补充数据。
+- 页面元信息的「数据来源」会标明是否使用了 Wind MCP 补充数据，或本次是否由用户关闭；`data/data-pack.json` 与 `report.json` 的 `meta.dataFacts.wind` 保存 `enabled / attempted / skipReason` 供追溯。

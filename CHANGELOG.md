@@ -1,5 +1,13 @@
 # 更新日志
 
+## 1.3.0 — 2026-12-23
+
+- 新建分析表单新增「使用 Wind MCP 补充数据（可选）」复选框（默认勾选）；取消后本次分析不调用 Wind MCP，仅使用同花顺数据。
+- `stock_research_start` 新增 `useWind` 参数（默认 `true`）；`run.json`、`request.json`、报告 `meta` 与 `meta.dataFacts.wind` 记录本次选择与跳过原因。
+- 关闭 Wind 时，估值历史分位、总市值、机构一致预期以「未启用 Wind MCP（用户选择）」结构化缺口展示；自动 WACC 不可用，界面与接口提示直接填写 WACC（%）。
+- 报告「数据来源」区分「同花顺 + Wind 补充」「已按选择关闭 Wind MCP」「Wind MCP 不可用」；手工 WACC 情景估值在无总市值时仍可计算企业价值与股权价值，并提示无法换算隐含股价。
+- 同步更新 README、USER_GUIDE、INSTALL、DATA_SOURCES、ARCHITECTURE 与单元测试（16 项）。
+
 ## 1.2.2 — 2026-12-23
 
 - 明确项目中文名为 **A股单股研究**：DSH 中文标题、侧栏入口、页面标题与中文文档导航统一使用该名称。
